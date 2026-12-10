@@ -1,0 +1,95 @@
+/* Estilo mínimo do sistema — só o básico para ficar legível.
+   O foco deste projeto é o Python e o banco de dados, não o design. */
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    background: #f4f4f4;
+    color: #222;
+}
+
+header {
+    background: #1f3a5f;
+    color: #fff;
+    padding: 16px 24px;
+}
+
+header h1 { margin: 0 0 8px 0; font-size: 22px; }
+
+header nav a { color: #cfe0f5; margin-right: 16px; text-decoration: none; }
+header nav a:hover { text-decoration: underline; }
+header nav span { margin-right: 16px; color: #fff; }
+
+main {
+    max-width: 900px;
+    margin: 24px auto;
+    background: #fff;
+    padding: 24px;
+    border-radius: 8px;
+}
+
+footer {
+    text-align: center;
+    color: #777;
+    font-size: 13px;
+    padding: 16px;
+}
+
+/* Tabelas */
+table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+th { background: #eef2f7; }
+
+/* Formulários */
+form label { display: block; margin-top: 12px; font-weight: bold; }
+form input, form select, form textarea {
+    width: 100%;
+    padding: 8px;
+    margin-top: 4px;
+    border: 1px solid #bbb;
+    border-radius: 4px;
+}
+form button, .botao {
+    margin-top: 16px;
+    padding: 10px 18px;
+    background: #1f3a5f;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+form button:hover, .botao:hover { background: #2c5282; }
+form.inline { display: inline; }
+form.inline select { width: auto; }
+form.inline button { margin-top: 0; padding: 6px 10px; }
+
+.botao-perigo {
+    background: #b3261e;
+    margin-top: 0;
+    padding: 6px 10px;
+}
+.botao-perigo:hover { background: #8f1d17; }
+
+/* Mensagens do sistema (flash) */
+.mensagem { padding: 10px; border-radius: 4px; }
+.mensagem.sucesso { background: #dff0d8; color: #2e7d32; }
+.mensagem.erro { background: #fdecea; color: #b3261e; }
+
+/* Cartões do painel */
+.cartoes { display: flex; gap: 16px; margin: 16px 0; flex-wrap: wrap; }
+.cartao {
+    flex: 1;
+    min-width: 180px;
+    background: #eef2f7;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+}
+.cartao strong { display: block; font-size: 32px; color: #1f3a5f; }
+.cartao span { font-size: 14px; color: #555; }
+
+.dica { color: #666; font-size: 14px; }
