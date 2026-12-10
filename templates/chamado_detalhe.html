@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block titulo %}Chamado #{{ chamado.id }} — Sistema de Suporte{% endblock %}
+
+{% block conteudo %}
+<h2>{{ chamado.titulo }}</h2>
+
+{# Detalhes do chamado: lista de definição (dt = rótulo, dd = valor). #}
+<dl class="detalhe">
+    <dt>Produto</dt>
+    <dd>{{ chamado.produto }} ({{ chamado.produto_codigo }})</dd>
+    <dt>Status</dt>
+    <dd><span class="badge status-{{ chamado.status|lower|replace(' ', '-') }}">{{ chamado.status }}</span></dd>
+    <dt>Prioridade</dt>
+    <dd><span class="badge prioridade-{{ chamado.prioridade|lower|replace('é', 'e') }}">{{ chamado.prioridade }}</span></dd>
+    <dt>Aberto em</dt>
+    <dd>{{ chamado.data_abertura }}</dd>
+    <dt>Descrição</dt>
+    <dd>{{ chamado.descricao or "—" }}</dd>
+</dl>
+
+<h3>Mudar status</h3>
+<form method="post" action="{{ url_for('mudar_status_chamado', chamado_id=chamado.id) }}" class="inline">
+    {# O campo oculto "voltar" diz à rota para voltar para esta página. #}
+    <input type="hidden" name="voltar" value="detalhe">
+    <select name="status" aria-label="Novo status">
+        {% for status in status_lista %}
+        <option value="{{ status }}" {% if chamado.status == status %}selected{% endif %}>{{ status }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Atualizar status</button>
+</form>
+
+<h3>Comentários ({{ comentarios|length }})</h3>
+{% if comentarios %}
+<ul class="comentarios">
+    {% for comentario in comentarios %}
+    <li>
+        <strong>{{ comentario.autor }}</strong>
+        <span class="data-comentario">{{ comentario.data_criacao }}</span>
+        <p>{{ comentario.texto }}</p>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<p>Nenhum comentário ainda. Use o formulário abaixo para registrar a primeira atualização.</p>
+{% endif %}
+
+<h3>Adicionar comentário</h3>
+<form method="post" action="{{ url_for('comentar_chamado', chamado_id=chamado.id) }}">
+    <label for="texto">Comentário</label>
+    <textarea id="texto" name="texto" rows="3" required
+              placeholder="Escreva uma atualização, uma pergunta ou o que foi feito..."></textarea>
+    <button type="submit">Adicionar comentário</button>
+</form>
+
+<p><a href="{{ url_for('listar_chamados') }}">← Voltar para os chamados</a></p>
+{% endblock %}

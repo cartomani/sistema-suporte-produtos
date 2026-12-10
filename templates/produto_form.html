@@ -20,9 +20,17 @@
            placeholder="Ex.: Teclado ABNT2 com fio">
 
     <label for="categoria">Categoria</label>
-    <input type="text" id="categoria" name="categoria"
+    {# O "datalist" mostra as categorias que já existem como sugestão,
+       mas aceita digitar uma nova — ela será criada ao salvar. #}
+    <input type="text" id="categoria" name="categoria" list="lista-categorias"
            value="{{ produto.categoria if produto.categoria is defined else produto.get('categoria', '') }}"
            placeholder="Ex.: Periféricos">
+    <datalist id="lista-categorias">
+        {% for categoria in categorias %}
+        <option value="{{ categoria.nome }}">
+        {% endfor %}
+    </datalist>
+    <p class="dica">Escolha uma categoria existente ou digite uma nova — ela será criada automaticamente.</p>
 
     <label for="preco">Preço (R$) *</label>
     <input type="text" id="preco" name="preco" required

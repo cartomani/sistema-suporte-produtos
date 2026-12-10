@@ -6,22 +6,72 @@
 <h2>Painel</h2>
 
 <div class="cartoes">
-    <div class="cartao">
+    <div class="cartao cartao-azul">
         <strong>{{ total_produtos }}</strong>
         <span>produtos cadastrados</span>
     </div>
-    <div class="cartao">
+    <div class="cartao cartao-amarelo">
         <strong>{{ chamados_abertos }}</strong>
         <span>chamados abertos ou em atendimento</span>
     </div>
-    <div class="cartao">
+    <div class="cartao cartao-verde">
         <strong>{{ chamados_resolvidos }}</strong>
         <span>chamados resolvidos</span>
     </div>
+    <div class="cartao cartao-cinza">
+        <strong>{{ chamados_fechados }}</strong>
+        <span>chamados fechados</span>
+    </div>
+</div>
+
+<div class="graficos">
+    <section class="grafico">
+        <h3>Chamados por status</h3>
+        {% for rotulo, total, largura in barras_status %}
+        <div class="linha-grafico">
+            <span class="rotulo-grafico">{{ rotulo }}</span>
+            <div class="barra-fundo">
+                <div class="barra barra-status-{{ rotulo|lower|replace(' ', '-') }}" style="width: {{ largura }}%"></div>
+            </div>
+            <span class="valor-grafico">{{ total }}</span>
+        </div>
+        {% endfor %}
+    </section>
+
+    <section class="grafico">
+        <h3>Chamados por prioridade</h3>
+        {% for rotulo, total, largura in barras_prioridade %}
+        <div class="linha-grafico">
+            <span class="rotulo-grafico">{{ rotulo }}</span>
+            <div class="barra-fundo">
+                <div class="barra barra-prioridade-{{ rotulo|lower|replace('é', 'e') }}" style="width: {{ largura }}%"></div>
+            </div>
+            <span class="valor-grafico">{{ total }}</span>
+        </div>
+        {% endfor %}
+    </section>
+
+    <section class="grafico">
+        <h3>Produtos por categoria</h3>
+        {% if barras_categoria %}
+            {% for rotulo, total, largura in barras_categoria %}
+            <div class="linha-grafico">
+                <span class="rotulo-grafico">{{ rotulo }}</span>
+                <div class="barra-fundo">
+                    <div class="barra barra-categoria" style="width: {{ largura }}%"></div>
+                </div>
+                <span class="valor-grafico">{{ total }}</span>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>Nenhuma categoria cadastrada ainda.</p>
+        {% endif %}
+    </section>
 </div>
 
 <h3>Últimos chamados</h3>
 {% if ultimos_chamados %}
+<div class="tabela-responsiva">
 <table>
     <thead>
         <tr>
@@ -35,15 +85,16 @@
     <tbody>
         {% for chamado in ultimos_chamados %}
         <tr>
-            <td>{{ chamado.titulo }}</td>
+            <td><a href="{{ url_for('detalhe_chamado', chamado_id=chamado.id) }}">{{ chamado.titulo }}</a></td>
             <td>{{ chamado.produto }}</td>
-            <td>{{ chamado.prioridade }}</td>
-            <td>{{ chamado.status }}</td>
+            <td><span class="badge prioridade-{{ chamado.prioridade|lower|replace('é', 'e') }}">{{ chamado.prioridade }}</span></td>
+            <td><span class="badge status-{{ chamado.status|lower|replace(' ', '-') }}">{{ chamado.status }}</span></td>
             <td>{{ chamado.data_abertura }}</td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% else %}
 <p>Nenhum chamado cadastrado ainda.</p>
 {% endif %}

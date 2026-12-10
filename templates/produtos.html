@@ -5,9 +5,27 @@
 {% block conteudo %}
 <h2>Produtos</h2>
 
-<p><a class="botao" href="{{ url_for('novo_produto') }}">+ Novo produto</a></p>
+<form method="get" class="filtros">
+    <input type="search" name="busca" placeholder="Buscar por nome ou código..."
+           value="{{ busca }}" aria-label="Buscar produto">
+    <select name="categoria" aria-label="Filtrar por categoria">
+        <option value="">Todas as categorias</option>
+        {% for categoria in categorias %}
+        <option value="{{ categoria.id }}" {% if categoria_selecionada == categoria.id|string %}selected{% endif %}>{{ categoria.nome }}</option>
+        {% endfor %}
+    </select>
+    <button type="submit">Filtrar</button>
+    <a class="botao botao-secundario" href="{{ url_for('listar_produtos') }}">Limpar</a>
+    <a class="botao" href="{{ url_for('exportar_produtos_csv', busca=busca, categoria=categoria_selecionada) }}">Exportar CSV</a>
+</form>
+
+<p>
+    <a class="botao" href="{{ url_for('novo_produto') }}">+ Novo produto</a>
+    <span class="contador">{{ produtos|length }} produto(s) encontrado(s)</span>
+</p>
 
 {% if produtos %}
+<div class="tabela-responsiva">
 <table>
     <thead>
         <tr>
@@ -24,7 +42,7 @@
         <tr>
             <td>{{ produto.codigo }}</td>
             <td>{{ produto.nome }}</td>
-            <td>{{ produto.categoria }}</td>
+            <td>{{ produto.categoria or "—" }}</td>
             <td>{{ "%.2f"|format(produto.preco) }}</td>
             <td>{{ produto.estoque }}</td>
             <td>
@@ -37,7 +55,8 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% else %}
-<p>Nenhum produto cadastrado ainda.</p>
+<p>Nenhum produto encontrado com esses filtros.</p>
 {% endif %}
 {% endblock %}
