@@ -121,3 +121,13 @@ sistema-suporte-produtos/
 3. Adicionar busca e filtro na lista de produtos e de chamados.
 4. Escrever testes automatizados com `pytest` para as rotas principais.
 5. Publicar no GitHub e colocar o link no currículo e no LinkedIn.
+
+
+## Certificações
+Microcertificados da Universidade São Judas Tadeu (160h cada, concluídos):
+- **Ambientes computacionais e conectividade** — Universidade São Judas Tadeu — jul/2025 — 160h
+- **Sistemas computacionais e segurança** — Universidade São Judas Tadeu — jul/2025 — 160h
+- **Programação de soluções computacionais** — Universidade São Judas Tadeu — dez/2025 — 160h
+- **Modelagem de software** — Universidade São Judas Tadeu — dez/2025 — 160h
+- **Exploração Digital e Fundamentos Tecnológicos** — Universidade São Judas Tadeu — jul/2026 — 160h
+- **Matemática Computacional Aplicada** — Universidade São Judas Tadeu — jul/2026 — 160h
