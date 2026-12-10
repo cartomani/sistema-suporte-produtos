@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block titulo %}Entrar — Sistema de Suporte{% endblock %}
+
+{% block conteudo %}
+<h2>Entrar no sistema</h2>
+
+<form method="post" action="{{ url_for('login') }}">
+    <label for="usuario">Usuário</label>
+    <input type="text" id="usuario" name="usuario" required autofocus>
+
+    <label for="senha">Senha</label>
+    <input type="password" id="senha" name="senha" required>
+
+    <button type="submit">Entrar</button>
+</form>
+
+<p class="dica">Demonstração: usuário <strong>demo</strong> e senha <strong>demo123</strong>.</p>
+{% endblock %}

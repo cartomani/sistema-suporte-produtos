@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Sistema de Suporte e Cadastro de Produtos{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <h1>Sistema de Suporte e Cadastro de Produtos</h1>
+        {% if session.get('usuario_nome') %}
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Painel</a>
+            <a href="{{ url_for('listar_produtos') }}">Produtos</a>
+            <a href="{{ url_for('listar_chamados') }}">Chamados</a>
+            <span>Olá, {{ session['usuario_nome'] }}</span>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </nav>
+        {% endif %}
+    </header>
+
+    <main>
+        {# Mensagens do sistema (flash): sucesso ou erro, vindas das rotas. #}
+        {% with mensagens = get_flashed_messages(with_categories=true) %}
+            {% for categoria, mensagem in mensagens %}
+                <p class="mensagem {{ categoria }}">{{ mensagem }}</p>
+            {% endfor %}
+        {% endwith %}
+
+        {% block conteudo %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>Projeto de portfólio — Flask + SQLite</p>
+    </footer>
+</body>
+</html>

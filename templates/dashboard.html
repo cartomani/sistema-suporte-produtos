@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block titulo %}Painel — Sistema de Suporte{% endblock %}
+
+{% block conteudo %}
+<h2>Painel</h2>
+
+<div class="cartoes">
+    <div class="cartao">
+        <strong>{{ total_produtos }}</strong>
+        <span>produtos cadastrados</span>
+    </div>
+    <div class="cartao">
+        <strong>{{ chamados_abertos }}</strong>
+        <span>chamados abertos ou em atendimento</span>
+    </div>
+    <div class="cartao">
+        <strong>{{ chamados_resolvidos }}</strong>
+        <span>chamados resolvidos</span>
+    </div>
+</div>
+
+<h3>Últimos chamados</h3>
+{% if ultimos_chamados %}
+<table>
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Produto</th>
+            <th>Prioridade</th>
+            <th>Status</th>
+            <th>Abertura</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for chamado in ultimos_chamados %}
+        <tr>
+            <td>{{ chamado.titulo }}</td>
+            <td>{{ chamado.produto }}</td>
+            <td>{{ chamado.prioridade }}</td>
+            <td>{{ chamado.status }}</td>
+            <td>{{ chamado.data_abertura }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Nenhum chamado cadastrado ainda.</p>
+{% endif %}
+
+<p>
+    <a class="botao" href="{{ url_for('novo_produto') }}">Cadastrar produto</a>
+    <a class="botao" href="{{ url_for('novo_chamado') }}">Abrir chamado</a>
+</p>
+{% endblock %}

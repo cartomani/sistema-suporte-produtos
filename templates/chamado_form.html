@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block titulo %}Abrir chamado — Sistema de Suporte{% endblock %}
+
+{% block conteudo %}
+<h2>Abrir chamado</h2>
+
+<form method="post">
+    <label for="produto_id">Produto *</label>
+    <select id="produto_id" name="produto_id" required>
+        {% for produto in produtos %}
+        <option value="{{ produto.id }}">{{ produto.nome }}</option>
+        {% endfor %}
+    </select>
+
+    <label for="titulo">Título *</label>
+    <input type="text" id="titulo" name="titulo" required
+           value="{{ chamado.get('titulo', '') }}"
+           placeholder="Ex.: Impressora não imprime">
+
+    <label for="descricao">Descrição</label>
+    <textarea id="descricao" name="descricao" rows="4"
+              placeholder="Descreva o problema com o máximo de detalhes...">{{ chamado.get('descricao', '') }}</textarea>
+
+    <label for="prioridade">Prioridade</label>
+    <select id="prioridade" name="prioridade">
+        <option value="Baixa">Baixa</option>
+        <option value="Média" selected>Média</option>
+        <option value="Alta">Alta</option>
+    </select>
+
+    <button type="submit">Abrir chamado</button>
+    <a href="{{ url_for('listar_chamados') }}">Cancelar</a>
+</form>
+
+<p class="dica">* Campos obrigatórios.</p>
+{% endblock %}
