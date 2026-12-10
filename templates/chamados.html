@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block titulo %}Chamados — Sistema de Suporte{% endblock %}
+
+{% block conteudo %}
+<h2>Chamados de suporte</h2>
+
+<p><a class="botao" href="{{ url_for('novo_chamado') }}">+ Abrir chamado</a></p>
+
+{% if chamados %}
+<table>
+    <thead>
+        <tr>
+            <th>Título</th>
+            <th>Produto</th>
+            <th>Prioridade</th>
+            <th>Status</th>
+            <th>Abertura</th>
+            <th>Mudar status</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for chamado in chamados %}
+        <tr>
+            <td>{{ chamado.titulo }}</td>
+            <td>{{ chamado.produto }}</td>
+            <td>{{ chamado.prioridade }}</td>
+            <td>{{ chamado.status }}</td>
+            <td>{{ chamado.data_abertura }}</td>
+            <td>
+                <form method="post" action="{{ url_for('mudar_status_chamado', chamado_id=chamado.id) }}" class="inline">
+                    <select name="status">
+                        <option value="Aberto" {% if chamado.status == 'Aberto' %}selected{% endif %}>Aberto</option>
+                        <option value="Em atendimento" {% if chamado.status == 'Em atendimento' %}selected{% endif %}>Em atendimento</option>
+                        <option value="Resolvido" {% if chamado.status == 'Resolvido' %}selected{% endif %}>Resolvido</option>
+                    </select>
+                    <button type="submit">Atualizar</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Nenhum chamado aberto ainda.</p>
+{% endif %}
+{% endblock %}
