@@ -1,61 +1,94 @@
 {% extends "base.html" %}
 
-{% block titulo %}Chamados — Sistema de Suporte{% endblock %}
+{% block titulo %}Chamados — Suporte &amp; Produtos{% endblock %}
 
 {% block conteudo %}
-<h2>Chamados de suporte</h2>
+<div class="page-head">
+    <div>
+        <h1>Chamados de suporte</h1>
+        <p class="page-head-subtitulo">{{ paginacao.total }} chamado(s) encontrado(s)</p>
+    </div>
+    <div class="page-head-acoes">
+        <a class="botao botao-secundario" href="{{ url_for('exportar_chamados_csv', status=filtros.status, prioridade=filtros.prioridade, responsavel=filtros.responsavel_id, cliente=filtros.cliente_id, atrasados=filtros.atrasados) }}">Exportar CSV</a>
+        <a class="botao" href="{{ url_for('novo_chamado') }}">+ Abrir chamado</a>
+    </div>
+</div>
 
 <form method="get" class="filtros">
     <select name="status" aria-label="Filtrar por status">
         <option value="">Todos os status</option>
         {% for status in status_lista %}
-        <option value="{{ status }}" {% if status_selecionado == status %}selected{% endif %}>{{ status }}</option>
+        <option value="{{ status }}" {% if filtros.status == status %}selected{% endif %}>{{ status }}</option>
         {% endfor %}
     </select>
     <select name="prioridade" aria-label="Filtrar por prioridade">
         <option value="">Todas as prioridades</option>
         {% for prioridade in prioridades %}
-        <option value="{{ prioridade }}" {% if prioridade_selecionada == prioridade %}selected{% endif %}>{{ prioridade }}</option>
+        <option value="{{ prioridade }}" {% if filtros.prioridade == prioridade %}selected{% endif %}>{{ prioridade }}</option>
         {% endfor %}
     </select>
+    <select name="responsavel" aria-label="Filtrar por responsável">
+        <option value="">Todos os responsáveis</option>
+        {% for usuario in usuarios %}
+        <option value="{{ usuario.id }}" {% if filtros.responsavel_id == usuario.id|string %}selected{% endif %}>{{ usuario.nome }}</option>
+        {% endfor %}
+    </select>
+    <select name="cliente" aria-label="Filtrar por cliente">
+        <option value="">Todos os clientes</option>
+        {% for cliente in clientes %}
+        <option value="{{ cliente.id }}" {% if filtros.cliente_id == cliente.id|string %}selected{% endif %}>{{ cliente.nome }}</option>
+        {% endfor %}
+    </select>
+    <label class="filtro-check">
+        <input type="checkbox" name="atrasados" value="1" {% if filtros.atrasados == "1" %}checked{% endif %}>
+        Só atrasados
+    </label>
     <button type="submit">Filtrar</button>
-    <a class="botao botao-secundario" href="{{ url_for('listar_chamados') }}">Limpar</a>
+    <a class="botao botao-fantasma" href="{{ url_for('listar_chamados') }}">Limpar</a>
 </form>
 
-<p>
-    <a class="botao" href="{{ url_for('novo_chamado') }}">+ Abrir chamado</a>
-    <span class="contador">{{ chamados|length }} chamado(s) encontrado(s)</span>
-</p>
-
 {% if chamados %}
+<section class="card card-sem-borda-interna">
 <div class="tabela-responsiva">
 <table>
     <thead>
         <tr>
             <th>Título</th>
             <th>Produto</th>
+            <th>Cliente</th>
+            <th>Responsável</th>
             <th>Prioridade</th>
             <th>Status</th>
-            <th>Abertura</th>
+            <th>Prazo</th>
             <th>Mudar status</th>
         </tr>
     </thead>
     <tbody>
         {% for chamado in chamados %}
-        <tr>
+        {# Chamado atrasado: a linha fica destacada em vermelho claro. #}
+        <tr {% if chamado.atrasado %}class="linha-alerta"{% endif %}>
             <td><a href="{{ url_for('detalhe_chamado', chamado_id=chamado.id) }}">{{ chamado.titulo }}</a></td>
             <td>{{ chamado.produto }}</td>
+            <td>{{ chamado.cliente or "—" }}</td>
+            <td>{{ chamado.responsavel or "—" }}</td>
             <td><span class="badge prioridade-{{ chamado.prioridade|lower|replace('é', 'e') }}">{{ chamado.prioridade }}</span></td>
             <td><span class="badge status-{{ chamado.status|lower|replace(' ', '-') }}">{{ chamado.status }}</span></td>
-            <td>{{ chamado.data_abertura }}</td>
+            <td>
+                {% if chamado.data_limite %}
+                    {{ chamado.data_limite }}
+                    {% if chamado.atrasado %}<span class="badge badge-atrasado">Atrasado</span>{% endif %}
+                {% else %}
+                    —
+                {% endif %}
+            </td>
             <td>
                 <form method="post" action="{{ url_for('mudar_status_chamado', chamado_id=chamado.id) }}" class="inline">
-                    <select name="status">
+                    <select name="status" aria-label="Novo status do chamado {{ chamado.titulo }}">
                         {% for status in status_lista %}
                         <option value="{{ status }}" {% if chamado.status == status %}selected{% endif %}>{{ status }}</option>
                         {% endfor %}
                     </select>
-                    <button type="submit">Atualizar</button>
+                    <button type="submit" class="botao-pequeno">Atualizar</button>
                 </form>
             </td>
         </tr>
@@ -63,7 +96,25 @@
     </tbody>
 </table>
 </div>
+</section>
+
+{% if paginacao.total_paginas > 1 %}
+<nav class="paginacao" aria-label="Paginação de chamados">
+    {% if paginacao.pagina > 1 %}
+    <a class="botao botao-secundario botao-pequeno" href="{{ url_pagina(paginacao.pagina - 1) }}">&larr; Anterior</a>
+    {% endif %}
+    <span class="contador">Página {{ paginacao.pagina }} de {{ paginacao.total_paginas }}</span>
+    {% if paginacao.pagina < paginacao.total_paginas %}
+    <a class="botao botao-secundario botao-pequeno" href="{{ url_pagina(paginacao.pagina + 1) }}">Próxima &rarr;</a>
+    {% endif %}
+</nav>
+{% endif %}
 {% else %}
-<p>Nenhum chamado encontrado com esses filtros.</p>
+<div class="card">
+    <div class="vazio">
+        <strong>Nenhum chamado encontrado com esses filtros.</strong>
+        Ajuste os filtros ou abra um chamado novo.
+    </div>
+</div>
 {% endif %}
 {% endblock %}

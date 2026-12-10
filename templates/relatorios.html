@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block titulo %}Relatórios — Suporte &amp; Produtos{% endblock %}
+
+{% block conteudo %}
+<div class="page-head">
+    <div>
+        <h1>Relatórios</h1>
+        <p class="page-head-subtitulo">Resumo dos chamados e dos produtos do sistema.</p>
+    </div>
+</div>
+
+<form method="get" class="filtros">
+    <label for="inicio" style="font-size: 14px; font-weight: 600;">Período:</label>
+    <input type="date" id="inicio" name="inicio" value="{{ inicio }}" aria-label="Data inicial">
+    <span style="color: var(--texto-2);">até</span>
+    <input type="date" id="fim" name="fim" value="{{ fim }}" aria-label="Data final">
+    <button type="submit">Filtrar</button>
+    <a class="botao botao-fantasma" href="{{ url_for('relatorios') }}">Limpar</a>
+</form>
+
+<p class="contador">
+    {% if inicio or fim %}
+        Mostrando chamados abertos
+        {% if inicio %}de {{ inicio }}{% endif %}
+        {% if inicio and fim %} até {% endif %}
+        {% if fim %}{{ fim }}{% endif %}:
+    {% else %}
+        Mostrando todos os chamados:
+    {% endif %}
+    <strong>{{ total_periodo }} chamado(s)</strong>
+</p>
+
+<div class="graficos">
+    <section class="grafico">
+        <h3>Chamados por status</h3>
+        {% for rotulo, total, largura in barras_status %}
+        <div class="linha-grafico">
+            <span class="rotulo-grafico">{{ rotulo }}</span>
+            <div class="barra-fundo">
+                <div class="barra barra-status-{{ rotulo|lower|replace(' ', '-') }}" style="width: {{ largura }}%"></div>
+            </div>
+            <span class="valor-grafico">{{ total }}</span>
+        </div>
+        {% endfor %}
+    </section>
+
+    <section class="grafico">
+        <h3>Chamados por responsável</h3>
+        {% if por_responsavel %}
+            {% for linha in por_responsavel %}
+            <div class="linha-grafico">
+                <span class="rotulo-grafico">{{ linha.responsavel }}</span>
+                <div class="barra-fundo">
+                    <div class="barra barra-categoria" style="width: {{ (linha.total / (por_responsavel|map(attribute='total')|max) * 100)|round }}%"></div>
+                </div>
+                <span class="valor-grafico">{{ linha.total }}</span>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>Nenhum chamado no período.</p>
+        {% endif %}
+    </section>
+
+    <section class="grafico">
+        <h3>Chamados por cliente</h3>
+        {% if por_cliente %}
+            {% for linha in por_cliente %}
+            <div class="linha-grafico">
+                <span class="rotulo-grafico">{{ linha.cliente }}</span>
+                <div class="barra-fundo">
+                    <div class="barra barra-categoria" style="width: {{ (linha.total / (por_cliente|map(attribute='total')|max) * 100)|round }}%"></div>
+                </div>
+                <span class="valor-grafico">{{ linha.total }}</span>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p>Nenhum chamado no período.</p>
+        {% endif %}
+    </section>
+</div>
+
+<section class="card card-sem-borda-interna">
+    <div style="padding: 18px 22px 0 22px;">
+        <h2>Produtos por categoria</h2>
+    </div>
+    <div class="tabela-responsiva">
+    <table>
+        <thead>
+            <tr>
+                <th>Categoria</th>
+                <th class="num">Produtos</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for linha in produtos_por_categoria %}
+            <tr>
+                <td>{{ linha.categoria }}</td>
+                <td class="num">{{ linha.total }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+</section>
+{% endblock %}

@@ -6,33 +6,77 @@
     <title>{% block titulo %}Sistema de Suporte e Cadastro de Produtos{% endblock %}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-<body>
-    <header>
-        <h1>Sistema de Suporte e Cadastro de Produtos</h1>
-        {% if session.get('usuario_nome') %}
-        <nav>
-            <a href="{{ url_for('dashboard') }}">Painel</a>
-            <a href="{{ url_for('listar_produtos') }}">Produtos</a>
-            <a href="{{ url_for('listar_chamados') }}">Chamados</a>
-            <span>Olá, {{ session['usuario_nome'] }}</span>
-            <a href="{{ url_for('logout') }}">Sair</a>
+{# Sem login, a página é só o cartão de login centralizado (ver login.html).
+   Com login, o sistema usa o painel com barra lateral. #}
+<body class="{% if not session.get('usuario_nome') %}pagina-login{% endif %}">
+{% if session.get('usuario_nome') %}
+<div class="app">
+    <aside class="sidebar">
+        <div class="marca">
+            <div class="marca-simbolo">S</div>
+            <div>
+                <div class="marca-nome">Suporte &amp; Produtos</div>
+                <div class="marca-subtitulo">Painel interno</div>
+            </div>
+        </div>
+
+        <nav class="nav">
+            <span class="nav-rotulo">Menu</span>
+            <a class="nav-link {% if request.endpoint == 'dashboard' %}ativo{% endif %}"
+               href="{{ url_for('dashboard') }}"><span class="nav-icone"></span>Painel</a>
+            <a class="nav-link {% if request.endpoint in ('listar_produtos', 'novo_produto', 'editar_produto') %}ativo{% endif %}"
+               href="{{ url_for('listar_produtos') }}"><span class="nav-icone"></span>Produtos</a>
+            <a class="nav-link {% if request.endpoint in ('listar_chamados', 'novo_chamado', 'detalhe_chamado') %}ativo{% endif %}"
+               href="{{ url_for('listar_chamados') }}"><span class="nav-icone"></span>Chamados</a>
+            <a class="nav-link {% if request.endpoint in ('listar_clientes', 'novo_cliente', 'detalhe_cliente', 'editar_cliente') %}ativo{% endif %}"
+               href="{{ url_for('listar_clientes') }}"><span class="nav-icone"></span>Clientes</a>
+            <a class="nav-link {% if request.endpoint == 'relatorios' %}ativo{% endif %}"
+               href="{{ url_for('relatorios') }}"><span class="nav-icone"></span>Relatórios</a>
+            {% if session.get('usuario_perfil') == 'Administrador' %}
+            <a class="nav-link {% if request.endpoint in ('listar_usuarios', 'novo_usuario', 'editar_usuario') %}ativo{% endif %}"
+               href="{{ url_for('listar_usuarios') }}"><span class="nav-icone"></span>Usuários</a>
+            {% endif %}
         </nav>
-        {% endif %}
-    </header>
 
-    <main>
-        {# Mensagens do sistema (flash): sucesso ou erro, vindas das rotas. #}
-        {% with mensagens = get_flashed_messages(with_categories=true) %}
-            {% for categoria, mensagem in mensagens %}
-                <p class="mensagem {{ categoria }}">{{ mensagem }}</p>
-            {% endfor %}
-        {% endwith %}
+        <div class="sidebar-usuario">
+            <div>
+                <strong>{{ session['usuario_nome'] }}</strong>
+                {{ session.get('usuario_perfil', '') }}
+                &middot; <a href="{{ url_for('trocar_senha') }}">Trocar senha</a>
+            </div>
+            <a href="{{ url_for('logout') }}">Sair</a>
+        </div>
+    </aside>
 
-        {% block conteudo %}{% endblock %}
-    </main>
+    <div class="conteudo">
+        <main class="container">
+            {# Mensagens do sistema (flash): sucesso ou erro, vindas das rotas. #}
+            {% with mensagens = get_flashed_messages(with_categories=true) %}
+                {% for categoria, mensagem in mensagens %}
+                    <p class="mensagem {{ categoria }}">{{ mensagem }}</p>
+                {% endfor %}
+            {% endwith %}
 
-    <footer>
-        <p>Projeto de portfólio — Flask + SQLite</p>
-    </footer>
+            {% block conteudo %}{% endblock %}
+        </main>
+
+        <footer>
+            <p>Sistema de Suporte e Cadastro de Produtos &middot; Flask + SQLite</p>
+        </footer>
+    </div>
+</div>
+{% else %}
+<main class="login-centro">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+        {% for categoria, mensagem in mensagens %}
+            <p class="mensagem {{ categoria }}">{{ mensagem }}</p>
+        {% endfor %}
+    {% endwith %}
+
+    {# O bloco 'conteudo' só pode ser definido uma vez no template, então
+       aqui ele é apenas chamado (o conteúdo vem do template filho). #}
+    {{ self.conteudo() }}
+</main>
+{% endif %}
 </body>
 </html>

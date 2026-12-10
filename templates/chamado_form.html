@@ -1,37 +1,81 @@
 {% extends "base.html" %}
 
-{% block titulo %}Abrir chamado — Sistema de Suporte{% endblock %}
+{% block titulo %}Abrir chamado — Suporte &amp; Produtos{% endblock %}
 
 {% block conteudo %}
-<h2>Abrir chamado</h2>
+<div class="page-head">
+    <div>
+        <h1>Abrir chamado</h1>
+        <p class="page-head-subtitulo">Descreva o problema para a equipe de suporte. Os campos com * são obrigatórios.</p>
+    </div>
+</div>
 
+<section class="card">
 <form method="post">
-    <label for="produto_id">Produto *</label>
-    <select id="produto_id" name="produto_id" required>
-        {% for produto in produtos %}
-        <option value="{{ produto.id }}">{{ produto.nome }}</option>
-        {% endfor %}
-    </select>
+    <div class="form-grid">
+        <div class="campo">
+            <label for="produto_id">Produto *</label>
+            <select id="produto_id" name="produto_id" required>
+                {% for produto in produtos %}
+                <option value="{{ produto.id }}">{{ produto.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
 
-    <label for="titulo">Título *</label>
-    <input type="text" id="titulo" name="titulo" required
-           value="{{ chamado.get('titulo', '') }}"
-           placeholder="Ex.: Impressora não imprime">
+        <div class="campo">
+            <label for="prioridade">Prioridade</label>
+            <select id="prioridade" name="prioridade">
+                <option value="Baixa">Baixa</option>
+                <option value="Média" selected>Média</option>
+                <option value="Alta">Alta</option>
+            </select>
+        </div>
 
-    <label for="descricao">Descrição</label>
-    <textarea id="descricao" name="descricao" rows="4"
-              placeholder="Descreva o problema com o máximo de detalhes...">{{ chamado.get('descricao', '') }}</textarea>
+        <div class="campo">
+            <label for="cliente_id">Cliente</label>
+            <select id="cliente_id" name="cliente_id">
+                <option value="">Sem cliente</option>
+                {% for cliente in clientes %}
+                <option value="{{ cliente.id }}">{{ cliente.nome }}</option>
+                {% endfor %}
+            </select>
+            <p class="campo-ajuda">Quem pediu o suporte. Se o cliente ainda não existe, cadastre-o em Clientes primeiro.</p>
+        </div>
 
-    <label for="prioridade">Prioridade</label>
-    <select id="prioridade" name="prioridade">
-        <option value="Baixa">Baixa</option>
-        <option value="Média" selected>Média</option>
-        <option value="Alta">Alta</option>
-    </select>
+        <div class="campo">
+            <label for="responsavel_id">Responsável</label>
+            <select id="responsavel_id" name="responsavel_id">
+                <option value="">Sem responsável</option>
+                {% for usuario in usuarios %}
+                <option value="{{ usuario.id }}">{{ usuario.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
 
-    <button type="submit">Abrir chamado</button>
-    <a href="{{ url_for('listar_chamados') }}">Cancelar</a>
+        <div class="campo">
+            <label for="data_limite">Prazo (data limite)</label>
+            <input type="date" id="data_limite" name="data_limite">
+            <p class="campo-ajuda">Opcional. Se o prazo vencer e o chamado ainda estiver aberto, ele aparece como atrasado.</p>
+        </div>
+
+        <div class="campo campo-largo">
+            <label for="titulo">Título *</label>
+            <input type="text" id="titulo" name="titulo" required
+                   value="{{ chamado.get('titulo', '') }}"
+                   placeholder="Ex.: Impressora não imprime">
+        </div>
+
+        <div class="campo campo-largo">
+            <label for="descricao">Descrição</label>
+            <textarea id="descricao" name="descricao" rows="4"
+                      placeholder="Descreva o problema com o máximo de detalhes...">{{ chamado.get('descricao', '') }}</textarea>
+        </div>
+    </div>
+
+    <div class="form-acoes">
+        <button type="submit">Abrir chamado</button>
+        <a class="botao botao-fantasma" href="{{ url_for('listar_chamados') }}">Cancelar</a>
+    </div>
 </form>
-
-<p class="dica">* Campos obrigatórios.</p>
+</section>
 {% endblock %}

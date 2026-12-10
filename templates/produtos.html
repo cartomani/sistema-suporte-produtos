@@ -1,9 +1,18 @@
 {% extends "base.html" %}
 
-{% block titulo %}Produtos — Sistema de Suporte{% endblock %}
+{% block titulo %}Produtos — Suporte &amp; Produtos{% endblock %}
 
 {% block conteudo %}
-<h2>Produtos</h2>
+<div class="page-head">
+    <div>
+        <h1>Produtos</h1>
+        <p class="page-head-subtitulo">{{ paginacao.total }} produto(s) encontrado(s)</p>
+    </div>
+    <div class="page-head-acoes">
+        <a class="botao botao-secundario" href="{{ url_for('exportar_produtos_csv', busca=busca, categoria=categoria_selecionada) }}">Exportar CSV</a>
+        <a class="botao" href="{{ url_for('novo_produto') }}">+ Novo produto</a>
+    </div>
+</div>
 
 <form method="get" class="filtros">
     <input type="search" name="busca" placeholder="Buscar por nome ou código..."
@@ -15,16 +24,11 @@
         {% endfor %}
     </select>
     <button type="submit">Filtrar</button>
-    <a class="botao botao-secundario" href="{{ url_for('listar_produtos') }}">Limpar</a>
-    <a class="botao" href="{{ url_for('exportar_produtos_csv', busca=busca, categoria=categoria_selecionada) }}">Exportar CSV</a>
+    <a class="botao botao-fantasma" href="{{ url_for('listar_produtos') }}">Limpar</a>
 </form>
 
-<p>
-    <a class="botao" href="{{ url_for('novo_produto') }}">+ Novo produto</a>
-    <span class="contador">{{ produtos|length }} produto(s) encontrado(s)</span>
-</p>
-
 {% if produtos %}
+<section class="card card-sem-borda-interna">
 <div class="tabela-responsiva">
 <table>
     <thead>
@@ -32,20 +36,28 @@
             <th>Código</th>
             <th>Nome</th>
             <th>Categoria</th>
-            <th>Preço (R$)</th>
-            <th>Estoque</th>
+            <th class="num">Preço (R$)</th>
+            <th class="num">Estoque</th>
+            <th class="num">Mínimo</th>
             <th>Ações</th>
         </tr>
     </thead>
     <tbody>
         {% for produto in produtos %}
-        <tr>
+        {# Estoque abaixo do mínimo: a linha inteira fica destacada e
+           aparece a etiqueta de alerta na coluna do estoque. #}
+        {% set baixo = produto.estoque_minimo > 0 and produto.estoque < produto.estoque_minimo %}
+        <tr {% if baixo %}class="linha-alerta"{% endif %}>
             <td>{{ produto.codigo }}</td>
             <td>{{ produto.nome }}</td>
             <td>{{ produto.categoria or "—" }}</td>
-            <td>{{ "%.2f"|format(produto.preco) }}</td>
-            <td>{{ produto.estoque }}</td>
-            <td>
+            <td class="num">{{ "%.2f"|format(produto.preco) }}</td>
+            <td class="num">
+                {{ produto.estoque }}
+                {% if baixo %}<span class="badge badge-atrasado">Estoque baixo</span>{% endif %}
+            </td>
+            <td class="num">{{ produto.estoque_minimo }}</td>
+            <td class="acoes">
                 <a href="{{ url_for('editar_produto', produto_id=produto.id) }}">Editar</a>
                 <form method="post" action="{{ url_for('excluir_produto', produto_id=produto.id) }}" class="inline" onsubmit="return confirm('Excluir este produto?');">
                     <button type="submit" class="botao-perigo">Excluir</button>
@@ -56,7 +68,27 @@
     </tbody>
 </table>
 </div>
+</section>
+
+{# Paginação: mostra "Página X de Y" e os links de Anterior/Próximo.
+   Os filtros da busca são mantidos nos links (ver url_pagina no app.py). #}
+{% if paginacao.total_paginas > 1 %}
+<nav class="paginacao" aria-label="Paginação de produtos">
+    {% if paginacao.pagina > 1 %}
+    <a class="botao botao-secundario botao-pequeno" href="{{ url_pagina(paginacao.pagina - 1) }}">&larr; Anterior</a>
+    {% endif %}
+    <span class="contador">Página {{ paginacao.pagina }} de {{ paginacao.total_paginas }}</span>
+    {% if paginacao.pagina < paginacao.total_paginas %}
+    <a class="botao botao-secundario botao-pequeno" href="{{ url_pagina(paginacao.pagina + 1) }}">Próxima &rarr;</a>
+    {% endif %}
+</nav>
+{% endif %}
 {% else %}
-<p>Nenhum produto encontrado com esses filtros.</p>
+<div class="card">
+    <div class="vazio">
+        <strong>Nenhum produto encontrado com esses filtros.</strong>
+        Ajuste a busca ou cadastre um produto novo.
+    </div>
+</div>
 {% endif %}
 {% endblock %}

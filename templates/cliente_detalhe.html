@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ cliente.nome }} — Suporte &amp; Produtos{% endblock %}
+
+{% block conteudo %}
+<div class="page-head">
+    <div>
+        <h1>{{ cliente.nome }}</h1>
+        <p class="page-head-subtitulo">
+            {% if cliente.telefone %}{{ cliente.telefone }}{% endif %}
+            {% if cliente.telefone and cliente.email %} &middot; {% endif %}
+            {% if cliente.email %}{{ cliente.email }}{% endif %}
+            {% if not cliente.telefone and not cliente.email %}Sem telefone ou e-mail cadastrado.{% endif %}
+        </p>
+    </div>
+    <div class="page-head-acoes">
+        <a class="botao botao-secundario" href="{{ url_for('listar_clientes') }}">&larr; Voltar para os clientes</a>
+        <a class="botao" href="{{ url_for('editar_cliente', cliente_id=cliente.id) }}">Editar cliente</a>
+    </div>
+</div>
+
+<section class="card card-sem-borda-interna">
+    <div style="padding: 18px 22px 0 22px;">
+        <h2>Chamados deste cliente ({{ chamados|length }})</h2>
+    </div>
+    {% if chamados %}
+    <div class="tabela-responsiva">
+    <table>
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Produto</th>
+                <th>Responsável</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+                <th>Prazo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for chamado in chamados %}
+            <tr {% if chamado.atrasado %}class="linha-alerta"{% endif %}>
+                <td><a href="{{ url_for('detalhe_chamado', chamado_id=chamado.id) }}">{{ chamado.titulo }}</a></td>
+                <td>{{ chamado.produto }}</td>
+                <td>{{ chamado.responsavel or "—" }}</td>
+                <td><span class="badge prioridade-{{ chamado.prioridade|lower|replace('é', 'e') }}">{{ chamado.prioridade }}</span></td>
+                <td><span class="badge status-{{ chamado.status|lower|replace(' ', '-') }}">{{ chamado.status }}</span></td>
+                <td>
+                    {% if chamado.data_limite %}
+                        {{ chamado.data_limite }}
+                        {% if chamado.atrasado %}<span class="badge badge-atrasado">Atrasado</span>{% endif %}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="vazio">
+        <strong>Nenhum chamado deste cliente ainda.</strong>
+        Abra um chamado e escolha este cliente no formulário.
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

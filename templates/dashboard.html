@@ -1,28 +1,63 @@
 {% extends "base.html" %}
 
-{% block titulo %}Painel — Sistema de Suporte{% endblock %}
+{% block titulo %}Painel — Suporte &amp; Produtos{% endblock %}
 
 {% block conteudo %}
-<h2>Painel</h2>
-
-<div class="cartoes">
-    <div class="cartao cartao-azul">
-        <strong>{{ total_produtos }}</strong>
-        <span>produtos cadastrados</span>
+<div class="page-head">
+    <div>
+        <h1>Painel</h1>
+        <p class="page-head-subtitulo">Visão geral dos produtos e dos chamados de suporte.</p>
     </div>
-    <div class="cartao cartao-amarelo">
-        <strong>{{ chamados_abertos }}</strong>
-        <span>chamados abertos ou em atendimento</span>
-    </div>
-    <div class="cartao cartao-verde">
-        <strong>{{ chamados_resolvidos }}</strong>
-        <span>chamados resolvidos</span>
-    </div>
-    <div class="cartao cartao-cinza">
-        <strong>{{ chamados_fechados }}</strong>
-        <span>chamados fechados</span>
+    <div class="page-head-acoes">
+        <a class="botao botao-secundario" href="{{ url_for('novo_produto') }}">+ Novo produto</a>
+        <a class="botao" href="{{ url_for('novo_chamado') }}">+ Abrir chamado</a>
     </div>
 </div>
+
+<div class="kpi-grid">
+    <div class="kpi kpi-azul">
+        <div class="kpi-rotulo">Produtos</div>
+        <div class="kpi-numero">{{ total_produtos }}</div>
+        <div class="kpi-detalhe">cadastrados no sistema</div>
+    </div>
+    <div class="kpi kpi-amarelo">
+        <div class="kpi-rotulo">Chamados em aberto</div>
+        <div class="kpi-numero">{{ chamados_abertos }}</div>
+        <div class="kpi-detalhe">abertos ou em atendimento
+            {% if chamados_atrasados %} &middot; {{ chamados_atrasados }} atrasado(s){% endif %}</div>
+    </div>
+    <div class="kpi kpi-verde">
+        <div class="kpi-rotulo">Chamados resolvidos</div>
+        <div class="kpi-numero">{{ chamados_resolvidos }}</div>
+        <div class="kpi-detalhe">aguardando fechamento</div>
+    </div>
+    <div class="kpi kpi-cinza">
+        <div class="kpi-rotulo">Chamados fechados</div>
+        <div class="kpi-numero">{{ chamados_fechados }}</div>
+        <div class="kpi-detalhe">atendimentos concluídos</div>
+    </div>
+</div>
+
+{# Alertas do dia a dia: só aparecem quando há algo precisando de atenção. #}
+{% if chamados_atrasados %}
+<div class="alerta alerta-vermelho">
+    <strong>Atenção: {{ chamados_atrasados }} chamado(s) atrasado(s).</strong>
+    <span>Prazo vencido e ainda aberto ou em atendimento.</span>
+    <a href="{{ url_for('listar_chamados', atrasados=1) }}">Ver atrasados &rarr;</a>
+</div>
+{% endif %}
+
+{% if estoque_baixo %}
+<div class="alerta alerta-amarelo">
+    <strong>{{ estoque_baixo }} produto(s) com estoque abaixo do mínimo:</strong>
+    <span>
+        {% for produto in produtos_estoque_baixo %}
+        <a href="{{ url_for('editar_produto', produto_id=produto.id) }}">{{ produto.nome }} ({{ produto.estoque }}/{{ produto.estoque_minimo }})</a>{% if not loop.last %}, {% endif %}
+        {% endfor %}
+    </span>
+    <a href="{{ url_for('listar_produtos') }}">Ver produtos &rarr;</a>
+</div>
+{% endif %}
 
 <div class="graficos">
     <section class="grafico">
@@ -69,38 +104,51 @@
     </section>
 </div>
 
-<h3>Últimos chamados</h3>
-{% if ultimos_chamados %}
-<div class="tabela-responsiva">
-<table>
-    <thead>
-        <tr>
-            <th>Título</th>
-            <th>Produto</th>
-            <th>Prioridade</th>
-            <th>Status</th>
-            <th>Abertura</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for chamado in ultimos_chamados %}
-        <tr>
-            <td><a href="{{ url_for('detalhe_chamado', chamado_id=chamado.id) }}">{{ chamado.titulo }}</a></td>
-            <td>{{ chamado.produto }}</td>
-            <td><span class="badge prioridade-{{ chamado.prioridade|lower|replace('é', 'e') }}">{{ chamado.prioridade }}</span></td>
-            <td><span class="badge status-{{ chamado.status|lower|replace(' ', '-') }}">{{ chamado.status }}</span></td>
-            <td>{{ chamado.data_abertura }}</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
-</div>
-{% else %}
-<p>Nenhum chamado cadastrado ainda.</p>
-{% endif %}
-
-<p>
-    <a class="botao" href="{{ url_for('novo_produto') }}">Cadastrar produto</a>
-    <a class="botao" href="{{ url_for('novo_chamado') }}">Abrir chamado</a>
-</p>
+<section class="card card-sem-borda-interna">
+    <div style="padding: 18px 22px 0 22px;">
+        <h2>Últimos chamados</h2>
+    </div>
+    {% if ultimos_chamados %}
+    <div class="tabela-responsiva">
+    <table>
+        <thead>
+            <tr>
+                <th>Título</th>
+                <th>Produto</th>
+                <th>Cliente</th>
+                <th>Responsável</th>
+                <th>Prioridade</th>
+                <th>Status</th>
+                <th>Prazo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for chamado in ultimos_chamados %}
+            <tr>
+                <td><a href="{{ url_for('detalhe_chamado', chamado_id=chamado.id) }}">{{ chamado.titulo }}</a></td>
+                <td>{{ chamado.produto }}</td>
+                <td>{{ chamado.cliente or "—" }}</td>
+                <td>{{ chamado.responsavel or "—" }}</td>
+                <td><span class="badge prioridade-{{ chamado.prioridade|lower|replace('é', 'e') }}">{{ chamado.prioridade }}</span></td>
+                <td><span class="badge status-{{ chamado.status|lower|replace(' ', '-') }}">{{ chamado.status }}</span></td>
+                <td>
+                    {% if chamado.data_limite %}
+                        {{ chamado.data_limite }}
+                        {% if chamado.atrasado %}<span class="badge badge-atrasado">Atrasado</span>{% endif %}
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <div class="vazio">
+        <strong>Nenhum chamado cadastrado ainda.</strong>
+        Abra o primeiro chamado para ele aparecer aqui.
+    </div>
+    {% endif %}
+</section>
 {% endblock %}

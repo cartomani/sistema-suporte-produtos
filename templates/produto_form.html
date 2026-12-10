@@ -1,50 +1,77 @@
 {% extends "base.html" %}
 
-{% block titulo %}{{ titulo }} — Sistema de Suporte{% endblock %}
+{% block titulo %}{{ titulo }} — Suporte &amp; Produtos{% endblock %}
 
 {% block conteudo %}
-<h2>{{ titulo }}</h2>
+<div class="page-head">
+    <div>
+        <h1>{{ titulo }}</h1>
+        <p class="page-head-subtitulo">Preencha os dados do produto. Os campos com * são obrigatórios.</p>
+    </div>
+</div>
 
 {# O mesmo formulário serve para criar e editar.
    Quando é edição, a rota passa o produto preenchido;
    quando é criação, passa um formulário vazio. #}
+<section class="card">
 <form method="post">
-    <label for="codigo">Código *</label>
-    <input type="text" id="codigo" name="codigo" required
-           value="{{ produto.codigo if produto.codigo is defined else produto.get('codigo', '') }}"
-           placeholder="Ex.: TEC-001">
+    <div class="form-grid">
+        <div class="campo">
+            <label for="codigo">Código *</label>
+            <input type="text" id="codigo" name="codigo" required
+                   value="{{ produto.codigo if produto.codigo is defined else produto.get('codigo', '') }}"
+                   placeholder="Ex.: TEC-001">
+        </div>
 
-    <label for="nome">Nome *</label>
-    <input type="text" id="nome" name="nome" required
-           value="{{ produto.nome if produto.nome is defined else produto.get('nome', '') }}"
-           placeholder="Ex.: Teclado ABNT2 com fio">
+        <div class="campo">
+            <label for="nome">Nome *</label>
+            <input type="text" id="nome" name="nome" required
+                   value="{{ produto.nome if produto.nome is defined else produto.get('nome', '') }}"
+                   placeholder="Ex.: Teclado ABNT2 com fio">
+        </div>
 
-    <label for="categoria">Categoria</label>
-    {# O "datalist" mostra as categorias que já existem como sugestão,
-       mas aceita digitar uma nova — ela será criada ao salvar. #}
-    <input type="text" id="categoria" name="categoria" list="lista-categorias"
-           value="{{ produto.categoria if produto.categoria is defined else produto.get('categoria', '') }}"
-           placeholder="Ex.: Periféricos">
-    <datalist id="lista-categorias">
-        {% for categoria in categorias %}
-        <option value="{{ categoria.nome }}">
-        {% endfor %}
-    </datalist>
-    <p class="dica">Escolha uma categoria existente ou digite uma nova — ela será criada automaticamente.</p>
+        <div class="campo campo-largo">
+            <label for="categoria">Categoria</label>
+            {# O "datalist" mostra as categorias que já existem como sugestão,
+               mas aceita digitar uma nova — ela será criada ao salvar. #}
+            <input type="text" id="categoria" name="categoria" list="lista-categorias"
+                   value="{{ produto.categoria if produto.categoria is defined else produto.get('categoria', '') }}"
+                   placeholder="Ex.: Periféricos">
+            <datalist id="lista-categorias">
+                {% for categoria in categorias %}
+                <option value="{{ categoria.nome }}">
+                {% endfor %}
+            </datalist>
+            <p class="campo-ajuda">Escolha uma categoria existente ou digite uma nova — ela será criada automaticamente.</p>
+        </div>
 
-    <label for="preco">Preço (R$) *</label>
-    <input type="text" id="preco" name="preco" required
-           value="{{ produto.preco if produto.preco is defined else produto.get('preco', '') }}"
-           placeholder="Ex.: 89.90">
+        <div class="campo">
+            <label for="preco">Preço (R$) *</label>
+            <input type="text" id="preco" name="preco" required
+                   value="{{ produto.preco if produto.preco is defined else produto.get('preco', '') }}"
+                   placeholder="Ex.: 89.90">
+        </div>
 
-    <label for="estoque">Estoque *</label>
-    <input type="number" id="estoque" name="estoque" required min="0"
-           value="{{ produto.estoque if produto.estoque is defined else produto.get('estoque', '') }}"
-           placeholder="Ex.: 25">
+        <div class="campo">
+            <label for="estoque">Estoque *</label>
+            <input type="number" id="estoque" name="estoque" required min="0"
+                   value="{{ produto.estoque if produto.estoque is defined else produto.get('estoque', '') }}"
+                   placeholder="Ex.: 25">
+        </div>
 
-    <button type="submit">Salvar</button>
-    <a href="{{ url_for('listar_produtos') }}">Cancelar</a>
+        <div class="campo">
+            <label for="estoque_minimo">Estoque mínimo</label>
+            <input type="number" id="estoque_minimo" name="estoque_minimo" min="0"
+                   value="{{ produto.estoque_minimo if produto.estoque_minimo is defined else produto.get('estoque_minimo', '0') }}"
+                   placeholder="Ex.: 5">
+            <p class="campo-ajuda">Quando o estoque ficar abaixo deste valor, o produto aparece com alerta de estoque baixo. Use 0 para não ter alerta.</p>
+        </div>
+    </div>
+
+    <div class="form-acoes">
+        <button type="submit">Salvar produto</button>
+        <a class="botao botao-fantasma" href="{{ url_for('listar_produtos') }}">Cancelar</a>
+    </div>
 </form>
-
-<p class="dica">* Campos obrigatórios.</p>
+</section>
 {% endblock %}

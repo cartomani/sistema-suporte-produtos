@@ -1,19 +1,31 @@
 {% extends "base.html" %}
 
-{% block titulo %}Entrar — Sistema de Suporte{% endblock %}
+{% block titulo %}Entrar — Suporte &amp; Produtos{% endblock %}
 
 {% block conteudo %}
-<h2>Entrar no sistema</h2>
+<div class="login-card">
+    <div class="login-marca">
+        <div class="marca-simbolo">S</div>
+        <h1>Suporte &amp; Produtos</h1>
+        <p>Entre com sua conta para acessar o painel.</p>
+    </div>
 
-<form method="post" action="{{ url_for('login') }}">
-    <label for="usuario">Usuário</label>
-    <input type="text" id="usuario" name="usuario" required autofocus>
+    <form method="post" action="{{ url_for('login') }}">
+        <div class="campo">
+            <label for="usuario">Usuário</label>
+            <input type="text" id="usuario" name="usuario" required autofocus
+                   placeholder="Digite seu usuário" autocomplete="username">
+        </div>
 
-    <label for="senha">Senha</label>
-    <input type="password" id="senha" name="senha" required>
+        <div class="campo">
+            <label for="senha">Senha</label>
+            <input type="password" id="senha" name="senha" required
+                   placeholder="Digite sua senha" autocomplete="current-password">
+        </div>
 
-    <button type="submit">Entrar</button>
-</form>
+        <button type="submit">Entrar no painel</button>
+    </form>
 
-<p class="dica">Demonstração: usuário <strong>demo</strong> e senha <strong>demo123</strong>.</p>
+    <p class="login-demo">Demonstração: usuário <strong>demo</strong> e senha <strong>demo123</strong>.</p>
+</div>
 {% endblock %}

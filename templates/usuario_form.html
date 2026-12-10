@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ titulo }} — Suporte &amp; Produtos{% endblock %}
+
+{% block conteudo %}
+<div class="page-head">
+    <div>
+        <h1>{{ titulo }}</h1>
+        <p class="page-head-subtitulo">Preencha os dados do usuário. Os campos com * são obrigatórios.</p>
+    </div>
+</div>
+
+<section class="card">
+<form method="post">
+    <div class="form-grid">
+        <div class="campo">
+            <label for="nome">Nome *</label>
+            <input type="text" id="nome" name="nome" required
+                   value="{{ usuario_form.nome if usuario_form.nome is defined else usuario_form.get('nome', '') }}"
+                   placeholder="Ex.: Ana Souza">
+        </div>
+
+        <div class="campo">
+            <label for="usuario">Login *</label>
+            {# O login não muda na edição: é o que identifica o usuário. #}
+            <input type="text" id="usuario" name="usuario" required
+                   {% if usuario_editado is defined %}disabled{% endif %}
+                   value="{{ usuario_form.usuario if usuario_form.usuario is defined else usuario_form.get('usuario', '') }}"
+                   placeholder="Ex.: ana">
+            {% if usuario_editado is defined %}
+            <p class="campo-ajuda">O login não pode ser alterado.</p>
+            {% endif %}
+        </div>
+
+        <div class="campo">
+            <label for="perfil">Perfil *</label>
+            <select id="perfil" name="perfil">
+                {% for perfil in perfis %}
+                <option value="{{ perfil }}" {% if (usuario_form.perfil if usuario_form.perfil is defined else usuario_form.get('perfil', 'Atendente')) == perfil %}selected{% endif %}>{{ perfil }}</option>
+                {% endfor %}
+            </select>
+            <p class="campo-ajuda">Administrador gerencia usuários; Atendente usa o sistema no dia a dia.</p>
+        </div>
+
+        <div class="campo">
+            <label for="senha">Senha {% if usuario_editado is not defined %}*{% endif %}</label>
+            <input type="password" id="senha" name="senha"
+                   {% if usuario_editado is not defined %}required{% endif %}
+                   minlength="4" autocomplete="new-password"
+                   placeholder="{% if usuario_editado is defined %}Deixe em branco para manter a atual{% else %}Mínimo 4 caracteres{% endif %}">
+        </div>
+    </div>
+
+    <div class="form-acoes">
+        <button type="submit">Salvar usuário</button>
+        <a class="botao botao-fantasma" href="{{ url_for('listar_usuarios') }}">Cancelar</a>
+    </div>
+</form>
+</section>
+{% endblock %}

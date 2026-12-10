@@ -1,58 +1,159 @@
 {% extends "base.html" %}
 
-{% block titulo %}Chamado #{{ chamado.id }} — Sistema de Suporte{% endblock %}
+{% block titulo %}Chamado #{{ chamado.id }} — Suporte &amp; Produtos{% endblock %}
 
 {% block conteudo %}
-<h2>{{ chamado.titulo }}</h2>
+<div class="page-head">
+    <div>
+        <h1>{{ chamado.titulo }}</h1>
+        <p class="page-head-subtitulo">Chamado #{{ chamado.id }} &middot; aberto em {{ chamado.data_abertura }}</p>
+    </div>
+    <div class="page-head-acoes">
+        <a class="botao botao-secundario" href="{{ url_for('listar_chamados') }}">&larr; Voltar para os chamados</a>
+    </div>
+</div>
 
-{# Detalhes do chamado: lista de definição (dt = rótulo, dd = valor). #}
-<dl class="detalhe">
-    <dt>Produto</dt>
-    <dd>{{ chamado.produto }} ({{ chamado.produto_codigo }})</dd>
-    <dt>Status</dt>
-    <dd><span class="badge status-{{ chamado.status|lower|replace(' ', '-') }}">{{ chamado.status }}</span></dd>
-    <dt>Prioridade</dt>
-    <dd><span class="badge prioridade-{{ chamado.prioridade|lower|replace('é', 'e') }}">{{ chamado.prioridade }}</span></dd>
-    <dt>Aberto em</dt>
-    <dd>{{ chamado.data_abertura }}</dd>
-    <dt>Descrição</dt>
-    <dd>{{ chamado.descricao or "—" }}</dd>
-</dl>
-
-<h3>Mudar status</h3>
-<form method="post" action="{{ url_for('mudar_status_chamado', chamado_id=chamado.id) }}" class="inline">
-    {# O campo oculto "voltar" diz à rota para voltar para esta página. #}
-    <input type="hidden" name="voltar" value="detalhe">
-    <select name="status" aria-label="Novo status">
-        {% for status in status_lista %}
-        <option value="{{ status }}" {% if chamado.status == status %}selected{% endif %}>{{ status }}</option>
-        {% endfor %}
-    </select>
-    <button type="submit">Atualizar status</button>
-</form>
-
-<h3>Comentários ({{ comentarios|length }})</h3>
-{% if comentarios %}
-<ul class="comentarios">
-    {% for comentario in comentarios %}
-    <li>
-        <strong>{{ comentario.autor }}</strong>
-        <span class="data-comentario">{{ comentario.data_criacao }}</span>
-        <p>{{ comentario.texto }}</p>
-    </li>
-    {% endfor %}
-</ul>
-{% else %}
-<p>Nenhum comentário ainda. Use o formulário abaixo para registrar a primeira atualização.</p>
+{% if atrasado %}
+<div class="alerta alerta-vermelho">
+    <strong>Este chamado está atrasado.</strong>
+    <span>O prazo ({{ chamado.data_limite }}) venceu e o chamado ainda está {{ chamado.status|lower }}.</span>
+</div>
 {% endif %}
 
-<h3>Adicionar comentário</h3>
-<form method="post" action="{{ url_for('comentar_chamado', chamado_id=chamado.id) }}">
-    <label for="texto">Comentário</label>
-    <textarea id="texto" name="texto" rows="3" required
-              placeholder="Escreva uma atualização, uma pergunta ou o que foi feito..."></textarea>
-    <button type="submit">Adicionar comentário</button>
-</form>
+<div class="detalhe-layout">
+    <div class="detalhe-coluna">
+        <section class="card">
+            <h2>Detalhes do chamado</h2>
+            {# Lista de definição (dt = rótulo, dd = valor). #}
+            <dl class="detalhe-meta">
+                <dt>Produto</dt>
+                <dd>{{ chamado.produto }} ({{ chamado.produto_codigo }})</dd>
+                <dt>Cliente</dt>
+                <dd>
+                    {% if chamado.cliente %}
+                        <a href="{{ url_for('detalhe_cliente', cliente_id=chamado.cliente_id) }}">{{ chamado.cliente }}</a>
+                    {% else %}
+                        —
+                    {% endif %}
+                </dd>
+                <dt>Responsável</dt>
+                <dd>{{ chamado.responsavel or "Sem responsável" }}</dd>
+                <dt>Status</dt>
+                <dd><span class="badge status-{{ chamado.status|lower|replace(' ', '-') }}">{{ chamado.status }}</span></dd>
+                <dt>Prioridade</dt>
+                <dd><span class="badge prioridade-{{ chamado.prioridade|lower|replace('é', 'e') }}">{{ chamado.prioridade }}</span></dd>
+                <dt>Prazo</dt>
+                <dd>
+                    {{ chamado.data_limite or "Sem prazo" }}
+                    {% if atrasado %}<span class="badge badge-atrasado">Atrasado</span>{% endif %}
+                </dd>
+                <dt>Descrição</dt>
+                <dd>{{ chamado.descricao or "—" }}</dd>
+            </dl>
+        </section>
 
-<p><a href="{{ url_for('listar_chamados') }}">← Voltar para os chamados</a></p>
+        <section class="card">
+            <h2>Histórico ({{ historico|length }})</h2>
+            <p class="dica">Registro automático de tudo o que aconteceu neste chamado: criação, troca de status, troca de responsável e mudança de prazo.</p>
+            {% if historico %}
+            <ul class="historico">
+                {% for evento in historico %}
+                <li>
+                    <div class="historico-marcador"></div>
+                    <div class="historico-corpo">
+                        <div class="historico-cabecalho">
+                            <strong>{{ evento.autor }}</strong>
+                            <span class="data-comentario">{{ evento.data_criacao }}</span>
+                        </div>
+                        <p>{{ evento.acao }}</p>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>Nenhum evento registrado ainda.</p>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>Comentários ({{ comentarios|length }})</h2>
+            {% if comentarios %}
+            <ul class="comentarios">
+                {% for comentario in comentarios %}
+                <li>
+                    <div class="comentario-avatar">{{ comentario.autor[0]|upper }}</div>
+                    <div class="comentario-corpo">
+                        <div class="comentario-cabecalho">
+                            <strong>{{ comentario.autor }}</strong>
+                            <span class="data-comentario">{{ comentario.data_criacao }}</span>
+                        </div>
+                        <p>{{ comentario.texto }}</p>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>Nenhum comentário ainda. Use o formulário abaixo para registrar a primeira atualização.</p>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h2>Adicionar comentário</h2>
+            <form method="post" action="{{ url_for('comentar_chamado', chamado_id=chamado.id) }}">
+                <div class="campo">
+                    <label for="texto">Comentário</label>
+                    <textarea id="texto" name="texto" rows="3" required
+                              placeholder="Escreva uma atualização, uma pergunta ou o que foi feito..."></textarea>
+                </div>
+                <button type="submit">Adicionar comentário</button>
+            </form>
+        </section>
+    </div>
+
+    <div class="detalhe-coluna">
+        <section class="card painel-status">
+            <h2>Status do atendimento</h2>
+            <span class="badge status-{{ chamado.status|lower|replace(' ', '-') }}">{{ chamado.status }}</span>
+            <form method="post" action="{{ url_for('mudar_status_chamado', chamado_id=chamado.id) }}">
+                {# O campo oculto "voltar" diz à rota para voltar para esta página. #}
+                <input type="hidden" name="voltar" value="detalhe">
+                <label for="novo-status">Mudar status</label>
+                <select id="novo-status" name="status">
+                    {% for status in status_lista %}
+                    <option value="{{ status }}" {% if chamado.status == status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Atualizar status</button>
+            </form>
+        </section>
+
+        <section class="card painel-status">
+            <h2>Responsável</h2>
+            <p>{{ chamado.responsavel or "Sem responsável" }}</p>
+            <form method="post" action="{{ url_for('mudar_responsavel_chamado', chamado_id=chamado.id) }}">
+                <label for="novo-responsavel">Trocar responsável</label>
+                <select id="novo-responsavel" name="responsavel_id">
+                    <option value="">Sem responsável</option>
+                    {% for usuario in usuarios %}
+                    <option value="{{ usuario.id }}" {% if chamado.responsavel_id == usuario.id %}selected{% endif %}>{{ usuario.nome }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Trocar responsável</button>
+            </form>
+        </section>
+
+        <section class="card painel-status">
+            <h2>Prazo</h2>
+            <p>{{ chamado.data_limite or "Sem prazo" }}</p>
+            <form method="post" action="{{ url_for('mudar_prazo_chamado', chamado_id=chamado.id) }}">
+                <label for="novo-prazo">Alterar prazo</label>
+                <input type="date" id="novo-prazo" name="data_limite"
+                       value="{{ chamado.data_limite or '' }}"
+                       style="width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--borda-forte); border-radius: 8px; font-size: 14px; font-family: inherit; background: #fff; margin-bottom: 10px;">
+                <button type="submit">Alterar prazo</button>
+            </form>
+            <p class="dica">Deixe a data em branco para remover o prazo.</p>
+        </section>
+    </div>
+</div>
 {% endblock %}
