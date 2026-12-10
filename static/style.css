@@ -1,171 +1,456 @@
-/* ---------------------------------------------------------------------------
-   Estilo do sistema — visual limpo e responsivo.
-   Cores definidas uma só vez nas variáveis abaixo: para mudar a paleta,
-   basta trocar os valores aqui em cima.
-   --------------------------------------------------------------------------- */
+/* ==========================================================================
+   Sistema de Suporte e Cadastro de Produtos — visual corporativo
+   --------------------------------------------------------------------------
+   Padrão de painel administrativo usado em empresas: barra lateral escura
+   com a navegação, área de conteúdo clara em cartões brancos, tabelas
+   limpas e botões com hierarquia visual (ação principal em destaque,
+   ações secundárias discretas).
+
+   Paleta definida uma só vez nas variáveis abaixo: para mudar as cores,
+   basta trocar os valores aqui em cima. Só HTML/CSS puro e fontes do
+   sistema — nada depende de internet para o visual funcionar.
+   ========================================================================== */
 
 :root {
-    --azul: #1f3a5f;          /* cor principal: cabeçalho, botões */
-    --azul-claro: #2c5282;    /* cor principal ao passar o mouse */
-    --azul-fundo: #eef2f7;    /* fundo claro de cartões e tabelas */
-    --verde: #2e7d32;
-    --verde-fundo: #e6f4ea;
-    --amarelo: #8a6d00;
-    --amarelo-fundo: #fef7e0;
-    --vermelho: #b3261e;
-    --vermelho-fundo: #fdecea;
-    --cinza: #5f6368;
-    --cinza-fundo: #f1f3f4;
-    --borda: #dadce0;
-    --texto: #202124;
-    --texto-suave: #5f6368;
-    --fundo-pagina: #f4f6f8;
+    /* Marca / navegação */
+    --navy-900: #0b1f3a;      /* barra lateral */
+    --navy-800: #12294a;      /* item de menu ao passar o mouse */
+    --navy-700: #1b3a63;      /* item de menu ativo */
+    --navy-texto: #b9c8de;    /* texto da barra lateral */
+    --navy-texto-fraco: #7e93b3;
+
+    /* Cor principal (botões, links, destaques) */
+    --azul: #1d4ed8;
+    --azul-escuro: #1e40af;
+    --azul-claro: #3b82f6;
+    --azul-fundo: #e8eefc;
+
+    /* Superfícies e texto */
+    --fundo-pagina: #eef2f6;
+    --card: #ffffff;
+    --borda: #e2e8f0;
+    --borda-forte: #cbd5e1;
+    --texto: #0f172a;
+    --texto-2: #475569;
+    --texto-3: #94a3b8;
+
+    /* Status e prioridade */
+    --verde: #15803d;
+    --verde-fundo: #dcfce7;
+    --amarelo: #b45309;
+    --amarelo-fundo: #fef3c7;
+    --vermelho: #b91c1c;
+    --vermelho-fundo: #fee2e2;
+    --cinza: #475569;
+    --cinza-fundo: #e2e8f0;
+
+    --sombra-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.06);
+    --raio: 10px;
 }
 
 * { box-sizing: border-box; }
 
+html, body { margin: 0; padding: 0; }
+
 body {
-    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
     background: var(--fundo-pagina);
     color: var(--texto);
-    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
 }
 
-/* Cabeçalho */
-header {
+a { color: var(--azul); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1 { font-size: 22px; line-height: 1.3; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 18px; margin: 0 0 12px 0; letter-spacing: -0.01em; }
+h3 { font-size: 15px; margin: 0 0 10px 0; }
+p { margin: 0 0 12px 0; }
+p:last-child { margin-bottom: 0; }
+
+/* ==========================================================================
+   Estrutura: barra lateral + área de conteúdo
+   ========================================================================== */
+
+.app { display: flex; min-height: 100vh; }
+
+/* --- Barra lateral --- */
+.sidebar {
+    width: 248px;
+    flex-shrink: 0;
+    background: var(--navy-900);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 20px 16px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Quadrado com a letra S: a "marca" do sistema, feita só com CSS. */
+.marca-simbolo {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 9px;
     background: var(--azul);
     color: #fff;
-    padding: 16px 24px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    font-size: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
-header h1 { margin: 0 0 8px 0; font-size: 22px; }
+.marca-nome { font-size: 15px; font-weight: 700; line-height: 1.25; }
+.marca-subtitulo { font-size: 12px; color: var(--navy-texto-fraco); }
 
-header nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
-header nav a { color: #cfe0f5; text-decoration: none; padding: 4px 0; }
-header nav a:hover { color: #fff; text-decoration: underline; }
-header nav span { color: #fff; font-weight: bold; }
+.nav { padding: 16px 12px; display: flex; flex-direction: column; gap: 2px; }
+.nav-rotulo {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--navy-texto-fraco);
+    padding: 8px 12px 6px 12px;
+}
 
-main {
-    max-width: 960px;
-    margin: 24px auto;
-    background: #fff;
-    padding: 24px 28px;
-    border-radius: 12px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+.nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--navy-texto);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+}
+.nav-link:hover { background: var(--navy-800); color: #fff; text-decoration: none; }
+.nav-link.ativo { background: var(--navy-700); color: #fff; font-weight: 600; }
+
+/* Ícone simples de cada menu, feito com um ponto colorido. */
+.nav-icone {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--azul-claro);
+    flex-shrink: 0;
+}
+.nav-link.ativo .nav-icone { background: #fff; }
+
+.sidebar-usuario {
+    margin-top: auto;
+    padding: 16px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 13px;
+    color: var(--navy-texto);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.sidebar-usuario strong { color: #fff; display: block; font-size: 14px; }
+.sidebar-usuario a { color: var(--navy-texto); font-size: 13px; }
+.sidebar-usuario a:hover { color: #fff; }
+
+/* --- Área de conteúdo --- */
+.conteudo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.container {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 28px 32px 28px;
+    flex: 1;
 }
 
 footer {
     text-align: center;
-    color: var(--texto-suave);
+    color: var(--texto-3);
     font-size: 13px;
-    padding: 16px;
+    padding: 18px 28px 24px 28px;
 }
 
-h2 { margin-top: 0; color: var(--azul); }
-h3 { color: var(--azul); margin-bottom: 8px; }
-
-a { color: var(--azul-claro); }
-
-/* Tabelas */
-.tabela-responsiva { overflow-x: auto; }  /* no celular, a tabela rola para o lado */
-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
-th, td { border: 1px solid var(--borda); padding: 10px; text-align: left; }
-th { background: var(--azul-fundo); color: var(--azul); }
-tbody tr:nth-child(even) { background: #fafbfc; }  /* linhas zebradas */
-tbody tr:hover { background: var(--azul-fundo); }
-
-/* Formulários */
-form label { display: block; margin-top: 12px; font-weight: bold; }
-form input, form select, form textarea {
-    width: 100%;
-    padding: 10px;
-    margin-top: 4px;
-    border: 1px solid #bbb;
-    border-radius: 6px;
-    font-size: 15px;
+/* --- Cabeçalho de cada página: título + subtítulo à esquerda,
+       ações principais à direita. --- */
+.page-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
 }
-form input:focus, form select:focus, form textarea:focus {
-    outline: 2px solid var(--azul-claro);
-    border-color: var(--azul-claro);
+.page-head-subtitulo { color: var(--texto-2); font-size: 14px; margin: 4px 0 0 0; }
+.page-head-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* ==========================================================================
+   Cartões (painéis brancos) e indicadores do painel
+   ========================================================================== */
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra-card);
+    padding: 20px 22px;
+    margin-bottom: 20px;
 }
-form button, .botao {
-    margin-top: 16px;
-    padding: 10px 18px;
-    background: var(--azul);
-    color: #fff;
-    border: none;
-    border-radius: 6px;
+.card > h2:first-child, .card > h3:first-child { margin-top: 0; }
+.card-sem-borda-interna { padding: 0; overflow: hidden; } /* para tabelas ocuparem o cartão todo */
+.card-sem-borda-interna .tabela-responsiva { margin: 0; }
+.card-sem-borda-interna table { margin: 0; }
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.kpi {
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra-card);
+    padding: 18px 20px;
+    border-top: 4px solid var(--azul);
+}
+.kpi-rotulo {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--texto-2);
+}
+.kpi-numero { font-size: 34px; font-weight: 700; line-height: 1.15; color: var(--texto); margin-top: 4px; }
+.kpi-detalhe { font-size: 13px; color: var(--texto-3); margin-top: 2px; }
+.kpi-azul { border-top-color: var(--azul); }
+.kpi-amarelo { border-top-color: #d97706; }
+.kpi-amarelo .kpi-numero { color: var(--amarelo); }
+.kpi-verde { border-top-color: var(--verde); }
+.kpi-verde .kpi-numero { color: var(--verde); }
+.kpi-cinza { border-top-color: var(--cinza); }
+.kpi-cinza .kpi-numero { color: var(--cinza); }
+
+/* ==========================================================================
+   Tabelas
+   ========================================================================== */
+
+.tabela-responsiva { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+thead th {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--texto-2);
+    background: #f8fafc;
+    border-bottom: 2px solid var(--borda);
+    padding: 10px 16px;
+    text-align: left;
+    white-space: nowrap;
+}
+tbody td {
+    padding: 12px 16px;
+    border-bottom: 1px solid #eef2f7;
+    vertical-align: middle;
+}
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #f8fafc; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+td.acoes { white-space: nowrap; }
+td.acoes a { font-weight: 600; margin-right: 12px; }
+
+/* "Estado vazio": quando a lista não tem nada para mostrar. */
+.vazio {
+    padding: 28px 20px;
+    text-align: center;
+    color: var(--texto-2);
+}
+.vazio strong { display: block; color: var(--texto); font-size: 16px; margin-bottom: 4px; }
+
+/* ==========================================================================
+   Botões — hierarquia visual: principal em destaque, secundário discreto
+   ========================================================================== */
+
+.botao, form button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 16px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: inherit;
     cursor: pointer;
     text-decoration: none;
-    display: inline-block;
-    font-size: 15px;
+    background: var(--azul);
+    color: #fff;
+    white-space: nowrap;
 }
-form button:hover, .botao:hover { background: var(--azul-claro); }
-form.inline { display: inline; }
-form.inline select { width: auto; }
-form.inline button { margin-top: 0; padding: 6px 10px; }
+.botao:hover, form button:hover { background: var(--azul-escuro); text-decoration: none; }
+.botao:focus-visible, form button:focus-visible {
+    outline: 2px solid var(--azul-claro);
+    outline-offset: 2px;
+}
 
-.botao-secundario { background: #fff; color: var(--azul); border: 1px solid var(--azul); }
-.botao-secundario:hover { background: var(--azul-fundo); color: var(--azul); }
+/* Secundário: fundo branco com borda — para ações de apoio. */
+.botao-secundario {
+    background: #fff;
+    color: var(--texto);
+    border-color: var(--borda-forte);
+}
+.botao-secundario:hover { background: #f8fafc; color: var(--texto); }
 
+/* Fantasma: só texto — para ações discretas como "Cancelar" e "Limpar". */
+.botao-fantasma {
+    background: transparent;
+    color: var(--texto-2);
+    border-color: transparent;
+}
+.botao-fantasma:hover { background: #f1f5f9; color: var(--texto); }
+
+/* Perigo: excluir. Estilo contorno (discreto) — o vermelho sólido em
+   todas as linhas da tabela pesava demais no visual. */
 .botao-perigo {
-    background: var(--vermelho);
-    margin-top: 0;
-    padding: 6px 10px;
+    background: #fff;
+    color: var(--vermelho);
+    border: 1px solid #fca5a5;
+    height: 30px;
+    padding: 0 12px;
+    font-size: 13px;
 }
-.botao-perigo:hover { background: #8f1d17; }
+.botao-perigo:hover { background: var(--vermelho-fundo); color: var(--vermelho); }
 
-/* Filtros (busca + selects lado a lado) */
+/* Pequeno: para botões dentro de tabelas e formulários em linha. */
+.botao-pequeno { height: 30px; padding: 0 12px; font-size: 13px; }
+
+form.inline { display: inline-flex; align-items: center; gap: 6px; }
+form.inline select { width: auto; }
+form.inline button { margin-top: 0; }
+
+/* ==========================================================================
+   Formulários
+   ========================================================================== */
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 20px;
+}
+.campo { margin-bottom: 16px; }
+.campo-largo { grid-column: 1 / -1; }
+.campo label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+.campo input, .campo select, .campo textarea {
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border: 1px solid var(--borda-forte);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--texto);
+    background: #fff;
+}
+.campo textarea { min-height: 96px; resize: vertical; line-height: 1.5; }
+.campo input:focus, .campo select:focus, .campo textarea:focus {
+    outline: none;
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+}
+.campo input::placeholder, .campo textarea::placeholder { color: var(--texto-3); }
+.campo-ajuda { font-size: 13px; color: var(--texto-2); margin-top: 6px; }
+.form-acoes { display: flex; gap: 10px; align-items: center; margin-top: 20px; }
+.form-acoes .botao-fantasma { height: 38px; }
+
+.dica { color: var(--texto-2); font-size: 13px; }
+
+/* ==========================================================================
+   Filtros (busca + selects) — barra de ferramentas acima das tabelas
+   ========================================================================== */
+
 .filtros {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-    margin: 16px 0;
-    padding: 12px;
-    background: var(--azul-fundo);
-    border-radius: 8px;
+    padding: 14px 16px;
+    background: var(--card);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    box-shadow: var(--sombra-card);
+    margin-bottom: 16px;
 }
-.filtros input, .filtros select { flex: 1; min-width: 160px; width: auto; margin-top: 0; }
-.filtros button, .filtros .botao { margin-top: 0; }
-
-.contador { color: var(--texto-suave); font-size: 14px; margin-left: 8px; }
-
-/* Mensagens do sistema (flash) */
-.mensagem { padding: 12px; border-radius: 6px; }
-.mensagem.sucesso { background: var(--verde-fundo); color: var(--verde); }
-.mensagem.erro { background: var(--vermelho-fundo); color: var(--vermelho); }
-
-/* Cartões do painel */
-.cartoes { display: flex; gap: 16px; margin: 16px 0; flex-wrap: wrap; }
-.cartao {
+.filtros input, .filtros select {
     flex: 1;
-    min-width: 160px;
-    background: var(--azul-fundo);
-    border-radius: 10px;
-    padding: 20px;
-    text-align: center;
-    border-top: 4px solid var(--azul);
+    min-width: 170px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid var(--borda-forte);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
 }
-.cartao strong { display: block; font-size: 34px; color: var(--azul); }
-.cartao span { font-size: 14px; color: var(--texto-suave); }
-.cartao-verde { border-top-color: var(--verde); }
-.cartao-verde strong { color: var(--verde); }
-.cartao-amarelo { border-top-color: #d9a400; }
-.cartao-amarelo strong { color: var(--amarelo); }
-.cartao-cinza { border-top-color: var(--cinza); }
-.cartao-cinza strong { color: var(--cinza); }
+.filtros input:focus, .filtros select:focus {
+    outline: none;
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+}
 
-/* Etiquetas coloridas (badges) de status e prioridade */
+.contador { color: var(--texto-2); font-size: 13px; }
+
+/* ==========================================================================
+   Mensagens do sistema (flash)
+   ========================================================================== */
+
+.mensagem {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    border: 1px solid transparent;
+    border-left-width: 4px;
+}
+.mensagem.sucesso { background: var(--verde-fundo); color: var(--verde); border-color: #bbf7d0; border-left-color: var(--verde); }
+.mensagem.erro { background: var(--vermelho-fundo); color: var(--vermelho); border-color: #fecaca; border-left-color: var(--vermelho); }
+
+/* ==========================================================================
+   Etiquetas (badges) de status e prioridade — com um ponto colorido
+   ========================================================================== */
+
 .badge {
-    display: inline-block;
-    padding: 2px 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
     border-radius: 999px;
-    font-size: 13px;
-    font-weight: bold;
+    font-size: 12px;
+    font-weight: 600;
     white-space: nowrap;
+}
+.badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
 }
 .status-aberto { background: #dbeafe; color: #1d4ed8; }
 .status-em-atendimento { background: var(--amarelo-fundo); color: var(--amarelo); }
@@ -175,55 +460,264 @@ form.inline button { margin-top: 0; padding: 6px 10px; }
 .prioridade-media { background: var(--amarelo-fundo); color: var(--amarelo); }
 .prioridade-baixa { background: var(--cinza-fundo); color: var(--cinza); }
 
-/* Gráficos de barras (só CSS, sem biblioteca) */
-.graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 16px 0; }
-.grafico { background: #fafbfc; border: 1px solid var(--borda); border-radius: 10px; padding: 16px; }
-.grafico h3 { margin-top: 0; }
-.linha-grafico { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
-.rotulo-grafico { width: 130px; flex-shrink: 0; font-size: 14px; }
-.barra-fundo { flex: 1; background: var(--cinza-fundo); border-radius: 999px; height: 18px; overflow: hidden; }
+/* ==========================================================================
+   Gráficos de barras (só CSS, sem biblioteca)
+   ========================================================================== */
+
+.graficos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+}
+.grafico { background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra-card); padding: 18px 20px; }
+.grafico h3 { margin-top: 0; font-size: 14px; color: var(--texto); }
+.linha-grafico { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+.rotulo-grafico { width: 128px; flex-shrink: 0; font-size: 13px; color: var(--texto-2); }
+.barra-fundo { flex: 1; background: #eef2f7; border-radius: 999px; height: 10px; overflow: hidden; }
 .barra { height: 100%; border-radius: 999px; background: var(--azul); min-width: 4px; }
 .barra-status-aberto { background: #3b82f6; }
-.barra-status-em-atendimento { background: #d9a400; }
+.barra-status-em-atendimento { background: #d97706; }
 .barra-status-resolvido { background: var(--verde); }
 .barra-status-fechado { background: var(--cinza); }
 .barra-prioridade-alta { background: var(--vermelho); }
-.barra-prioridade-media { background: #d9a400; }
+.barra-prioridade-media { background: #d97706; }
 .barra-prioridade-baixa { background: var(--cinza); }
 .barra-categoria { background: var(--azul-claro); }
-.valor-grafico { width: 28px; text-align: right; font-weight: bold; }
+.valor-grafico { width: 28px; text-align: right; font-weight: 700; font-size: 13px; }
 
-/* Detalhe do chamado */
-.detalhe { display: grid; grid-template-columns: 140px 1fr; gap: 6px 16px; margin: 16px 0; }
-.detalhe dt { font-weight: bold; color: var(--azul); }
-.detalhe dd { margin: 0; }
+/* ==========================================================================
+   Detalhe do chamado — duas colunas: conteúdo + painel lateral
+   ========================================================================== */
+
+.detalhe-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: start;
+}
+.detalhe-coluna { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.detalhe-coluna .card { margin-bottom: 0; }
+
+.detalhe-meta { display: grid; grid-template-columns: 130px 1fr; gap: 10px 16px; margin: 0; }
+.detalhe-meta dt { font-size: 13px; font-weight: 600; color: var(--texto-2); }
+.detalhe-meta dd { margin: 0; font-size: 14px; }
+
+/* Bloco de status no painel lateral */
+.painel-status .badge { font-size: 13px; padding: 4px 12px; }
+.painel-status form { margin-top: 14px; }
+.painel-status form label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+.painel-status form select {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--borda-forte);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    background: #fff;
+    margin-bottom: 10px;
+}
+.painel-status form select:focus {
+    outline: none;
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.15);
+}
 
 /* Comentários do chamado */
-.comentarios { list-style: none; padding: 0; }
+.comentarios { list-style: none; padding: 0; margin: 0; }
 .comentarios li {
-    background: #fafbfc;
-    border: 1px solid var(--borda);
-    border-left: 4px solid var(--azul);
+    display: flex;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #eef2f7;
+}
+.comentarios li:last-child { border-bottom: none; padding-bottom: 0; }
+.comentario-avatar {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--navy-900);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.comentario-corpo { min-width: 0; }
+.comentario-cabecalho { font-size: 13px; }
+.comentario-cabecalho strong { color: var(--texto); }
+.data-comentario { color: var(--texto-3); font-size: 12px; margin-left: 8px; }
+.comentarios p { margin: 4px 0 0 0; font-size: 14px; }
+
+/* ==========================================================================
+   Página de login — cartão centralizado sobre fundo azul-marinho
+   ========================================================================== */
+
+body.pagina-login {
+    background: linear-gradient(135deg, var(--navy-900) 0%, #14315c 55%, var(--azul-escuro) 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.login-centro { width: 100%; max-width: 400px; }
+.login-centro .mensagem { box-shadow: var(--sombra-card); }
+
+.login-card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(2, 6, 23, 0.35);
+    padding: 32px 32px 28px 32px;
+}
+.login-marca { display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 24px; }
+.login-marca .marca-simbolo { width: 52px; height: 52px; font-size: 26px; border-radius: 12px; margin-bottom: 14px; }
+.login-marca h1 { font-size: 20px; }
+.login-marca p { color: var(--texto-2); font-size: 14px; margin: 6px 0 0 0; }
+.login-card form { margin-top: 0; }
+.login-card .campo { margin-bottom: 14px; }
+.login-card .botao { width: 100%; height: 42px; margin-top: 6px; }
+.login-demo {
+    margin-top: 20px;
+    padding: 12px 14px;
+    background: var(--azul-fundo);
     border-radius: 8px;
-    padding: 12px 16px;
-    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--texto-2);
+    text-align: center;
 }
-.comentarios p { margin: 6px 0 0 0; }
-.data-comentario { color: var(--texto-suave); font-size: 13px; margin-left: 8px; }
+.login-demo strong { color: var(--texto); }
 
-.dica { color: var(--texto-suave); font-size: 14px; }
+/* ==========================================================================
+   Responsivo
+   ========================================================================== */
 
-/* ---------------------------------------------------------------------------
-   Responsivo: telas pequenas (celular)
-   --------------------------------------------------------------------------- */
-@media (max-width: 640px) {
-    header { padding: 12px 16px; }
-    header h1 { font-size: 18px; }
-    main { margin: 12px; padding: 16px; }
-    .cartao { min-width: 45%; }
-    .cartao strong { font-size: 28px; }
-    .detalhe { grid-template-columns: 1fr; gap: 2px; }
-    .detalhe dd { margin-bottom: 8px; }
-    .rotulo-grafico { width: 100px; font-size: 13px; }
-    .filtros input, .filtros select { flex-basis: 100%; }
+@media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .graficos { grid-template-columns: 1fr; }
+    .detalhe-layout { grid-template-columns: 1fr; }
 }
+
+@media (max-width: 860px) {
+    /* A barra lateral vira um cabeçalho no topo, com a navegação em linha. */
+    .app { flex-direction: column; }
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    .marca { padding: 14px 16px; border-bottom: none; }
+    .nav { flex-direction: row; flex-wrap: wrap; padding: 0 12px 12px 12px; gap: 4px; width: 100%; }
+    .nav-rotulo { display: none; }
+    .nav-link { padding: 8px 12px; }
+    /* No celular o bloco do usuário continua visível, numa linha própria. */
+    .sidebar-usuario { width: 100%; margin-top: 0; padding: 10px 16px 14px 16px; }
+    .container { padding: 20px 16px 24px 16px; }
+    .page-head { align-items: flex-start; flex-direction: column; gap: 12px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .campo-largo { grid-column: auto; }
+    .filtros input:not([type="checkbox"]), .filtros select { flex-basis: 100%; }
+    .filtros .botao, .filtros form button { flex: 1; }
+    .rotulo-grafico { width: 104px; font-size: 12px; }
+    .detalhe-meta { grid-template-columns: 1fr; gap: 2px; }
+    .detalhe-meta dd { margin-bottom: 8px; }
+    .card { padding: 16px; }
+    .login-card { padding: 24px 20px; }
+}
+
+/* ==========================================================================
+   Alertas do painel, atraso, estoque baixo, paginação e histórico
+   (funcionalidades de uso diário — mesmo padrão visual do resto)
+   ========================================================================== */
+
+/* Faixa de alerta do painel: só aparece quando há algo precisando de
+   atenção (chamado atrasado ou produto com estoque baixo). */
+.alerta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    padding: 14px 18px;
+    border-radius: var(--raio);
+    border: 1px solid transparent;
+    border-left-width: 4px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    background: var(--card);
+    box-shadow: var(--sombra-card);
+}
+.alerta strong { font-size: 14px; }
+.alerta a { font-weight: 600; white-space: nowrap; }
+.alerta-vermelho { border-color: #fecaca; border-left-color: var(--vermelho); }
+.alerta-vermelho strong { color: var(--vermelho); }
+.alerta-amarelo { border-color: #fde68a; border-left-color: #d97706; }
+.alerta-amarelo strong { color: var(--amarelo); }
+
+/* Etiqueta vermelha de "Atrasado" / "Estoque baixo" (mesmo formato das
+   outras etiquetas, só muda a cor). */
+.badge-atrasado { background: var(--vermelho-fundo); color: var(--vermelho); }
+
+/* Linha de tabela destacada: chamado atrasado ou produto com estoque
+   baixo. O fundo vermelho claro chama a atenção sem pesar o visual. */
+tr.linha-alerta { background: #fff7f7; }
+tr.linha-alerta:hover { background: #fef2f2; }
+
+/* Paginação das listas: "Página X de Y" com Anterior/Próximo. */
+.paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 4px 0 20px 0;
+}
+
+/* Checkbox "Só atrasados" dentro da barra de filtros. */
+.filtro-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--texto-2);
+    cursor: pointer;
+    white-space: nowrap;
+}
+/* O checkbox não pode herdar o tamanho dos campos de texto do filtro. */
+.filtro-check input[type="checkbox"] {
+    flex: none;
+    min-width: 0;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    accent-color: var(--azul);
+}
+
+/* Histórico automático do chamado: linha do tempo simples, com um ponto
+   azul-marinho marcando cada evento (mesma ideia dos comentários). */
+.historico { list-style: none; padding: 0; margin: 0; }
+.historico li {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #eef2f7;
+}
+.historico li:last-child { border-bottom: none; padding-bottom: 0; }
+.historico-marcador {
+    width: 12px;
+    height: 12px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--navy-900);
+    margin-top: 5px;
+}
+.historico-corpo { min-width: 0; }
+.historico-cabecalho { font-size: 13px; }
+.historico-cabecalho strong { color: var(--texto); }
+.historico p { margin: 4px 0 0 0; font-size: 14px; }
